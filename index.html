@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>異変LINE 〜8番出口×深夜トーク〜 Ver.2</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 基本設定：スマホでの誤選択・ズーム防止 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #050608;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* スマホ本体フレーム（100dvh対応でXアプリ内ブラウザでも崩れない） */
+    #phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #141a24;
+      transition: filter 0.3s ease;
+    }
+
+    @media (min-width: 450px) {
+      #phone-frame {
+        height: 94dvh;
+        border-radius: 32px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92), 0 0 0 8px #1f242d;
+      }
+    }
+
+    /* 深夜ダークLINE風トーク背景 */
+    #chat-area-bg {
+      background-color: #243042;
+      transition: background-color 0.4s ease;
+    }
+    #chat-area-bg.urgent-bg {
+      background-color: #2b0f14;
+    }
+
+    /* 吹き出しスタイル */
+    .bubble-left {
+      position: relative;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .bubble-right {
+      position: relative;
+      background: #8de055;
+      color: #111827;
+      border-radius: 16px;
+      border-top-right-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .bubble-spam {
+      background: #7f1d1d !important;
+      color: #fef2f2 !important;
+      border: 1px solid #ef4444;
+      font-weight: 900;
+    }
+
+    /* 逆さまの文字（異変用） */
+    .upside-down {
+      display: inline-block;
+      transform: rotate(180deg);
+    }
+
+    /* 血文字巨大化アニメーション（緊急異変用） */
+    @keyframes bloodGrow {
+      0% { font-size: 14px; color: #111827; }
+      35% { font-size: 18px; color: #dc2626; font-weight: 900; }
+      100% { font-size: 26px; color: #ff0000; font-weight: 900; letter-spacing: 0.08em; }
+    }
+    .animate-blood-grow {
+      animation: bloodGrow 3.2s ease-in forwards;
+    }
+
+    /* メッセージポップイン */
+    @keyframes msgPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop {
+      animation: msgPop 0.2s ease-out forwards;
+    }
+
+    /* 入力中ドットアニメーション */
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .dot-1 { animation: typingDot 1s infinite 0s; }
+    .dot-2 { animation: typingDot 1s infinite 0.16s; }
+    .dot-3 { animation: typingDot 1s infinite 0.32s; }
+
+    /* 正解時の緑フラッシュ */
+    @keyframes correctFlash {
+      0% { opacity: 0.45; }
+      100% { opacity: 0; }
+    }
+    .animate-correct-flash {
+      animation: correctFlash 0.35s ease-out forwards;
+    }
+
+    /* ホラー演出：激しい画面揺れ */
+    @keyframes hardShake {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-10px, -5px) rotate(-1.5deg); }
+      20% { transform: translate(10px, 5px) rotate(1.5deg); }
+      30% { transform: translate(-12px, 4px) rotate(-1deg); }
+      40% { transform: translate(12px, -4px) rotate(1deg); }
+      50% { transform: translate(-8px, 6px); }
+      60% { transform: translate(8px, -6px); }
+      70% { transform: translate(-5px, 2px); }
+      80% { transform: translate(5px, -2px); }
+      90% { transform: translate(-2px, 1px); }
+    }
+    .animate-hard-shake {
+      animation: hardShake 0.22s linear infinite;
+    }
+
+    /* 緊急異変時の小刻み揺れ */
+    @keyframes panicShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -2px); }
+      75% { transform: translate(-2px, -1px); }
+    }
+    .animate-panic-shake {
+      animation: panicShake 0.15s linear infinite;
+    }
+
+    /* ホラー演出：ストロボフラッシュ */
+    @keyframes strobeFlash {
+      0% { background-color: #000000; filter: invert(0); }
+      25% { background-color: #dc2626; filter: contrast(2.2); }
+      50% { background-color: #ffffff; filter: invert(1); }
+      75% { background-color: #7f1d1d; filter: contrast(1.8); }
+      100% { background-color: #000000; }
+    }
+    .animate-strobe {
+      animation: strobeFlash 0.14s steps(1) infinite;
+    }
+
+    /* 絶交スタンプの叩きつけアニメーション */
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.92) rotate(-12deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 朝焼けクリア画面のグラデーション */
+    .morning-gradient {
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 35%, #bae6fd 62%, #fde68a 84%, #fb923c 100%);
+    }
+
+    /* 走査線ノイズ */
+    .scanlines {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.22),
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    /* スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ボタン押下感 */
+    .tap-btn {
+      transition: transform 0.08s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    .tap-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .tap-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 緊急ブロックボタンの強調パルス */
+    @keyframes urgentBlockPulse {
+      0%, 100% { box-shadow: 0 4px 0 #9f1239, 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      50% { box-shadow: 0 4px 0 #9f1239, 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .urgent-block-highlight {
+      animation: urgentBlockPulse 0.6s infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- スマホ本体フレーム -->
+  <div id="phone-frame">
+
+    <!-- 走査線ノイズ（緊急異変・ホラー時用） -->
+    <div id="noise-overlay" class="scanlines hidden absolute inset-0 z-30 opacity-60 pointer-events-none"></div>
+
+    <!-- 正解フラッシュオーバーレイ -->
+    <div id="correct-flash" class="hidden absolute inset-0 z-40 bg-emerald-400 pointer-events-none"></div>
+
+    <!-- ホラー演出オーバーレイ（異変に返信 or 緊急異変タイムアウト時） -->
+    <div id="horror-overlay" class="hidden absolute inset-0 z-50 bg-black flex flex-col items-center justify-center overflow-hidden">
+      <div class="w-full max-w-[300px] p-4 flex items-center justify-center">
+        <svg viewBox="0 0 300 300" class="w-full h-auto drop-shadow-[0_0_25px_rgba(255,0,0,0.95)]">
+          <path d="M15 150 Q150 20 285 150 Q150 280 15 150 Z" fill="#ffffff" stroke="#000000" stroke-width="10"/>
+          <path d="M35 140 L75 145 M45 165 L80 158 M265 140 L225 148 M250 170 L218 160 M150 55 L150 85 M150 245 L150 215" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="64" fill="#111111" stroke="#dc2626" stroke-width="6"/>
+          <circle cx="150" cy="150" r="26" fill="#000000"/>
+          <circle cx="135" cy="135" r="9" fill="#ffffff"/>
+          <circle cx="166" cy="162" r="4" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div id="horror-overlay-text" class="text-red-500 font-black text-3xl tracking-widest drop-shadow-[0_0_12px_rgba(255,0,0,0.9)]">
+        見つけた
+      </div>
+    </div>
+
+    <!-- コミカル「絶交」演出オーバーレイ（本物の人間をブロックしてしまった時） -->
+    <div id="zekko-overlay" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center pointer-events-none">
+      <div class="animate-stamp border-8 border-red-600 text-red-600 bg-white/95 px-8 py-4 rounded-2xl font-black text-5xl tracking-widest shadow-2xl">
+        絶交
+      </div>
+    </div>
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <section id="title-screen" class="absolute inset-0 z-30 bg-slate-950 text-white flex flex-col justify-between p-5 overflow-y-auto no-scrollbar">
+      <div class="flex justify-end">
+        <button id="sound-toggle-title" class="tap-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label">音 ON</span>
+        </button>
+      </div>
+
+      <div class="my-auto space-y-4 py-2">
+        <div class="text-center space-y-1.5">
+          <div class="inline-block px-3 py-0.5 rounded-full bg-red-950/90 border border-red-800 text-red-400 text-[11px] font-black tracking-widest">
+            👁️ 異変見分け×深夜トーク Ver.2 👁️
+          </div>
+          <h1 class="text-4xl font-black tracking-tight text-white">
+            異変<span class="text-emerald-400">LINE</span>
+          </h1>
+          <p class="text-xs font-bold text-slate-400 tracking-wider">
+            〜 8番出口 × リアルタイム深夜トーク 〜
+          </p>
+        </div>
+
+        <!-- ルール説明 -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs text-slate-200 leading-relaxed shadow-inner">
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-400 font-black">1.</span>
+            <p class="font-bold">相手と普通に<span class="text-emerald-400">「💬 返信する」</span>で3往復トークしよう</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-red-400 font-black">2.</span>
+            <p class="font-bold">会話の途中で<span class="text-red-400">異変</span>が起きたら即<span class="text-red-400">「🚫 ブロックする」</span>！</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-amber-400 font-black">3.</span>
+            <p class="font-bold"><span class="text-amber-400">⚡緊急異変</span>は3.5秒以内にブロックしないと即死！8連続成功で朝！</p>
+          </div>
+        </div>
+
+        <!-- プレイヤー名入力 -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+          <label for="player-name-input" class="block text-[11px] font-bold text-slate-400">
+            あなたの名前（任意・空欄なら「主人公」）
+          </label>
+          <input
+            id="player-name-input"
+            type="text"
+            maxlength="8"
+            placeholder="例：ユウト / ミサキ"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-emerald-400 placeholder-slate-600"
+          />
+        </div>
+
+        <!-- メインボタン -->
+        <div class="space-y-2.5">
+          <button id="start-btn" class="tap-btn w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-lg tracking-wide shadow-lg shadow-emerald-950/60 cursor-pointer">
+            トークを始める (0/8)
+          </button>
+
+          <button id="open-encyclopedia-title-btn" class="tap-btn w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-400 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <span>📖 異変図鑑</span>
+            <span id="title-encyclopedia-count" class="px-2 py-0.5 rounded-full bg-slate-950 text-xs text-slate-300">0 / 17</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[10px] text-slate-500 pt-2">
+        ※音あり推奨／ホラー・着信・フラッシュ演出を含みます
+      </div>
+    </section>
+
+    <!-- ==================== 2. メインゲーム画面（LINE風UI） ==================== -->
+    <section id="game-screen" class="hidden flex-1 flex flex-col h-full relative">
+
+      <!-- スマホステータスバー（UI異変の対象） -->
+      <div id="status-bar" class="z-20 bg-slate-950 text-white px-5 pt-2 pb-1 flex items-center justify-between text-[11px] font-bold tracking-wider">
+        <span id="status-time">03:12</span>
+        <div class="flex items-center gap-2.5">
+          <span id="status-carrier" class="text-[11px]">4G</span>
+          <div class="flex items-center gap-1">
+            <span id="status-battery-text">54%</span>
+            <div class="w-5 h-2.5 border border-white/80 rounded-[3px] p-[1px] flex items-center">
+              <div id="status-battery-bar" class="h-full bg-white rounded-[1px]" style="width: 54%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- チャットヘッダー -->
+      <header class="z-20 bg-slate-900/95 text-white px-3 py-2.5 flex items-center justify-between border-b border-white/10 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="back-to-title-btn" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 text-xl font-bold leading-none shrink-0 cursor-pointer" title="タイトルへ戻る">
+            ‹
+          </button>
+          <div class="min-w-0">
+            <div id="chat-opponent-name" class="font-bold text-base leading-tight truncate">お母さん</div>
+            <div id="chat-turn-sub" class="text-[10px] text-slate-400 font-bold">やり取り 1 / 3</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- ステージ進捗バッジ (0/8 ~ 7/8) -->
+          <div id="streak-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-black text-xs tracking-wider">
+            0 / 8
+          </div>
+          <button id="sound-toggle-game" class="tap-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm cursor-pointer">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ⚡ 緊急異変：警告バナー＆3.5秒カウントダウンバー（通常は非表示） -->
+      <div id="urgent-banner" class="hidden z-30 bg-red-600 text-white px-3 py-2 shadow-lg border-b-2 border-yellow-300">
+        <div class="flex items-center justify-between text-xs font-black tracking-wide animate-pulse mb-1">
+          <span>⚠️ 異常接近！急いでブロックしろ！</span>
+          <span id="urgent-time-text" class="tabular-nums text-yellow-200 text-sm">3.5s</span>
+        </div>
+        <div class="w-full h-2.5 bg-red-950 rounded-full overflow-hidden border border-red-300/40">
+          <div id="urgent-timer-bar" class="h-full bg-gradient-to-r from-yellow-300 to-white transition-none" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- トークエリア -->
+      <main id="chat-area-bg" class="flex-1 relative overflow-y-auto no-scrollbar px-3.5 py-4">
+        <!-- 背景の視線（異変用SVG：通常は非表示） -->
+        <div id="bg-eyes-anomaly" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center opacity-25 z-0">
+          <svg viewBox="0 0 320 200" class="w-72 h-auto">
+            <path d="M25 100 Q80 55 135 100 Q80 145 25 100 Z" fill="#ffffff" stroke="#000000" stroke-width="5"/>
+            <circle cx="80" cy="100" r="18" fill="#000000"/>
+            <circle cx="80" cy="100" r="6" fill="#dc2626"/>
+            <path d="M185 100 Q240 55 295 100 Q240 145 185 100 Z" fill="#ffffff" stroke="#000000" stroke-width="5"/>
+            <circle cx="240" cy="100" r="18" fill="#000000"/>
+            <circle cx="240" cy="100" r="6" fill="#dc2626"/>
+          </svg>
+        </div>
+
+        <!-- 強制着信乗っ取りグリッチ（緊急異変用：トークエリア内に被さる） -->
+        <div id="fake-call-glitch" class="hidden absolute inset-x-3 top-6 z-30 bg-slate-950/95 border-2 border-red-500 rounded-2xl p-4 text-white shadow-[0_0_30px_rgba(220,38,38,0.75)] animate-panic-shake">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-red-900 flex items-center justify-center text-2xl border border-red-400 animate-pulse">📞</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-black text-red-400 tracking-widest">強制着信中...（拒否不可）</div>
+              <div class="text-base font-black truncate">非通知（今すぐ出るよね？）</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 日付バッジ -->
+        <div class="relative z-10 flex justify-center mb-3">
+          <span class="px-3 py-0.5 rounded-full bg-black/30 text-white/90 text-[11px] font-medium">
+            今日
+          </span>
+        </div>
+
+        <!-- メッセージリスト -->
+        <div id="chat-messages" class="relative z-10 space-y-3 pb-4"></div>
+
+        <!-- 入力中インジケーター -->
+        <div id="typing-indicator" class="hidden relative z-10 flex items-center gap-2 mt-2">
+          <div id="typing-avatar" class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-sm border border-white/15">👤</div>
+          <div class="bg-white/90 text-slate-700 px-3 py-2 rounded-2xl rounded-tl-sm flex items-center gap-1 shadow">
+            <span class="text-[11px] font-bold mr-1">入力中</span>
+            <span class="w-1.5 h-1.5 bg-slate-500 rounded-full dot-1"></span>
+            <span class="w-1.5 h-1.5 bg-slate-500 rounded-full dot-2"></span>
+            <span class="w-1.5 h-1.5 bg-slate-500 rounded-full dot-3"></span>
+          </div>
+        </div>
+      </main>
+
+      <!-- 下部アクションバー（返信プレビュー付き大型2ボタン） -->
+      <footer class="z-20 bg-slate-950 border-t border-white/10 p-3 pb-5 space-y-2">
+        <!-- 返信プレビュー表示 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-black text-emerald-400 shrink-0">返信内容:</span>
+          <span id="reply-preview-text" class="text-xs font-bold text-slate-200 truncate flex-1 text-left">
+            読み込み中...
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="reply-btn" class="tap-btn py-3.5 px-2 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#047857] flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="text-lg">💬</span>
+            <span>返信する</span>
+          </button>
+
+          <button id="block-btn" class="tap-btn py-3.5 px-2 rounded-2xl bg-gradient-to-b from-red-500 to-rose-600 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#9f1239] flex items-center justify-center gap-1.5 cursor-pointer">
+            <span class="text-lg">🚫</span>
+            <span>ブロックする</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. 答え合わせ画面（ミス時） ==================== -->
+    <section id="review-screen" class="hidden absolute inset-0 z-40 bg-slate-950 text-white flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
+      <div class="space-y-3 my-auto py-1">
+        <div class="text-center space-y-1">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <div id="review-badge" class="inline-block px-3.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 font-black text-xs tracking-wider">
+              GAME OVER
+            </div>
+            <div id="review-urgent-badge" class="hidden inline-block px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-xs">
+              ⚡緊急異変
+            </div>
+          </div>
+          <div class="text-xs font-bold text-slate-400">
+            記録：<span id="review-streak" class="text-white font-black text-base">0 / 8</span>
+          </div>
+        </div>
+
+        <!-- 【答え合わせ】ボックス -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-2 shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-400 tracking-wider">【答え合わせ】</span>
+            <span id="review-new-badge" class="hidden px-2 py-0.5 rounded bg-yellow-400 text-black text-[10px] font-black">
+              NEW! 図鑑に登録
+            </span>
+          </div>
+          <h2 id="review-title" class="text-lg sm:text-xl font-black text-white leading-snug">
+            異変名
+          </h2>
+          <p id="review-explanation" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            解説テキスト
+          </p>
+        </div>
+
+        <!-- 300×250 レクタングル広告枠（リトライボタンの直上） -->
+        <div style="margin: 12px auto; width: 300px; height: 250px;" class="bg-slate-900 border border-dashed border-slate-600 rounded-xl flex flex-col items-center justify-center text-slate-500 text-xs font-bold text-center p-2">
+          <!-- ▼ ここに忍者AdMaxのレクタングル広告（300×250）の <script> タグを貼り付けてください ▼ -->
+          <span>広告枠 (300×250 レクタングル)</span>
+          <span class="text-[10px] font-normal mt-1 opacity-70">Ninja AdMax タグ貼付エリア</span>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="space-y-2">
+          <button id="retry-btn" class="tap-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-base shadow-lg cursor-pointer">
+            🔄 もう一度挑戦する (0/8)
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="share-review-x-btn" class="tap-btn py-3 rounded-xl bg-white text-black font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>𝕏</span>
+              <span>結果をシェア</span>
+            </button>
+            <button id="open-encyclopedia-review-btn" class="tap-btn py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 font-bold text-xs sm:text-sm cursor-pointer">
+              📖 異変図鑑を見る
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. クリア画面（8/8 朝6:00達成！） ==================== -->
+    <section id="clear-screen" class="hidden absolute inset-0 z-40 morning-gradient text-slate-900 flex flex-col justify-between p-4 overflow-y-auto no-scrollbar">
+      <div class="space-y-3 my-auto py-1 text-center">
+        <div class="inline-block px-4 py-1 rounded-full bg-white/85 text-sky-700 font-black text-xs tracking-widest shadow-sm">
+          ☀️ 午前 6:00 ・ 無事に朝を迎えた！ ☀️
+        </div>
+
+        <div>
+          <div class="text-5xl mb-1">🌅📱✨</div>
+          <h2 class="text-3xl font-black text-slate-900 drop-shadow-sm">
+            8連続クリア達成！
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-slate-800/85 mt-1">
+            すべての異変と緊急接近を乗り越え、朝を迎えました！
+          </p>
+        </div>
+
+        <div class="bg-white/85 backdrop-blur-sm border border-white rounded-2xl p-3 shadow-sm flex items-center justify-around">
+          <div>
+            <div class="text-[10px] font-bold text-slate-500">連続成功記録</div>
+            <div class="text-xl font-black text-emerald-600">8 / 8</div>
+          </div>
+          <div class="w-px h-8 bg-slate-300"></div>
+          <div>
+            <div class="text-[10px] font-bold text-slate-500">異変図鑑コンプ</div>
+            <div id="clear-encyclopedia-count" class="text-xl font-black text-amber-600">0 / 17</div>
+          </div>
+        </div>
+
+        <!-- 300×250 レクタングル広告枠（クリア画面） -->
+        <div style="margin: 12px auto; width: 300px; height: 250px;" class="bg-white/75 border border-dashed border-slate-400 rounded-xl flex flex-col items-center justify-center text-slate-600 text-xs font-bold text-center p-2">
+          <!-- ▼ ここに忍者AdMaxのレクタングル広告（300×250）の <script> タグを貼り付けてください ▼ -->
+          <span>広告枠 (300×250 レクタングル)</span>
+          <span class="text-[10px] font-normal mt-1 opacity-70">Ninja AdMax タグ貼付エリア</span>
+        </div>
+
+        <div class="space-y-2">
+          <button id="share-clear-x-btn" class="tap-btn w-full py-3.5 rounded-2xl bg-slate-950 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+            <span>𝕏</span>
+            <span>クリア結果をXでシェアする</span>
+          </button>
+
+          <button id="play-again-btn" class="tap-btn w-full py-3 rounded-2xl bg-white/95 hover:bg-white text-slate-900 font-black text-sm shadow cursor-pointer">
+            🔄 もう一度遊ぶ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 異変図鑑モーダル ==================== -->
+    <div id="encyclopedia-modal" class="hidden absolute inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-h-[84dvh] bg-slate-900 border border-slate-700 rounded-2xl flex flex-col overflow-hidden text-white shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+          <div>
+            <h3 class="font-black text-sm text-amber-400">📖 異変図鑑（全17種）</h3>
+            <p id="modal-encyclopedia-progress" class="text-[11px] text-slate-400">発見済み：0 / 17</p>
+          </div>
+          <button id="close-encyclopedia-btn" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 font-bold text-sm cursor-pointer">✕</button>
+        </div>
+        <div id="encyclopedia-list" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     *  異変LINE 〜8番出口×深夜トーク〜 Ver.2
+     *  3ターン対話型 ＋ じっくり観察異変(12種) ＋ ⚡緊急異変(5種)
+     * ============================================================
+     */
+
+    const STORAGE_KEY = 'ihen_line_v2_discovered';
+    const TARGET_STREAK = 8;
+    const URGENT_TIME_LIMIT = 3.5; // 緊急異変の制限時間（秒）
+
+    // --- 1. Web Audio API サウンドエンジン ---
+    const Sound = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+
+      // LINE風受信音
+      playReceive() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.055);
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.2);
+      },
+
+      // メッセージ送信音
+      playSend() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      },
+
+      // 正解チャイム
+      playCorrect() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [659.25, 987.77].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          g.gain.setValueAtTime(0.16, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.25);
+        });
+      },
+
+      // 緊急異変：心拍＋警戒アラーム音
+      playPanicBeat() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 低音心拍
+        const hb = this.ctx.createOscillator();
+        const hbG = this.ctx.createGain();
+        hb.type = 'sine';
+        hb.frequency.setValueAtTime(85, now);
+        hb.frequency.exponentialRampToValueAtTime(30, now + 0.14);
+        hbG.gain.setValueAtTime(0.4, now);
+        hbG.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        hb.connect(hbG); hbG.connect(this.ctx.destination);
+        hb.start(now); hb.stop(now + 0.16);
+
+        // 高音アラーム
+        const al = this.ctx.createOscillator();
+        const alG = this.ctx.createGain();
+        al.type = 'square';
+        al.frequency.setValueAtTime(920, now);
+        al.frequency.setValueAtTime(740, now + 0.07);
+        alG.gain.setValueAtTime(0.07, now);
+        alG.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        al.connect(alG); alG.connect(this.ctx.destination);
+        al.start(now); al.stop(now + 0.14);
+      },
+
+      // ドアを叩く音（ドンドンドン！）
+      playKnock() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [0, 0.22, 0.44].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(110, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(35, now + offset + 0.12);
+          g.gain.setValueAtTime(0.55, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now + offset); osc.stop(now + offset + 0.14);
+        });
+      },
+
+      // ホラージャンプスケア音
+      playJumpscare() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const thud = this.ctx.createOscillator();
+        const thudG = this.ctx.createGain();
+        thud.type = 'sine';
+        thud.frequency.setValueAtTime(140, now);
+        thud.frequency.exponentialRampToValueAtTime(22, now + 0.45);
+        thudG.gain.setValueAtTime(0.65, now);
+        thudG.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        thud.connect(thudG); thudG.connect(this.ctx.destination);
+        thud.start(now); thud.stop(now + 0.5);
+
+        [980, 1050, 1520, 2140].forEach(freq => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * 0.88, now + 0.9);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.95);
+        });
+
+        const bufSize = this.ctx.sampleRate * 0.5;
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const nG = this.ctx.createGain();
+        nG.gain.setValueAtTime(0.2, now);
+        nG.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        noise.connect(nG); nG.connect(this.ctx.destination);
+        noise.start(now);
+      },
+
+      // コミカル「絶交」チーン音
+      playZekko() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.65);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.7);
+      },
+
+      // 朝クリアの祝福チャイム
+      playClear() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          g.gain.setValueAtTime(0.15, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.8);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.8);
+        });
+      }
+    };
+
+    // --- 2. ベース会話テンプレート（全6キャラ：普通の3往復会話） ---
+    const BASE_CONVERSATIONS = [
+      {
+        id: 'conv_mom',
+        opponent: 'お母さん',
+        avatar: '👩',
+        blockReason: 'ただ心配して連絡してくれた本物のお母さんをブロックしてしまった…。翌朝、実家から鬼電が来た。',
+        turns: [
+          { in: '{name}、こんな遅くまで起きてるの？', reply: 'ごめん、レポート終わったらすぐ寝るよ！' },
+          { in: '明日雨降るみたいだから、傘忘れないようにね。', reply: 'ありがとう！玄関に置いとくわ' },
+          { in: 'はーい、無理しないで早く寝なさいよ。', reply: 'わかった！おやすみ〜' }
+        ]
+      },
+      {
+        id: 'conv_takashi',
+        opponent: 'タカシ',
+        avatar: '🧑',
+        blockReason: '普通にノートを借りたかっただけのタカシをブロックして絶交状態に…。単位が危うい。',
+        turns: [
+          { in: 'おい{name}、まだ起きてる？', reply: '起きてるよ、どうした？' },
+          { in: '悪い！昨日の英語のノート写メって送ってくれん？', reply: 'いいよ〜今撮って送るな！' },
+          { in: 'マジ神！！今度学食でジュース奢るわ！', reply: 'おっラッキー！じゃあおやすみ〜' }
+        ]
+      },
+      {
+        id: 'conv_boss',
+        opponent: 'バイト先の店長',
+        avatar: '👨‍🍳',
+        blockReason: '普通にシフト連絡をくれた店長をブロックしてしまった…。来月のシフトが0日にされた。',
+        turns: [
+          { in: '夜分遅くにごめん！{name}くん起きてるかな？', reply: 'お疲れ様です！起きてますよ！' },
+          { in: '明日のシフト、18時からに変更できそう？', reply: '大丈夫です！18時に出勤します！' },
+          { in: '助かるよ！ゆっくり休んでね。', reply: 'ありがとうございます！おやすみなさい' }
+        ]
+      },
+      {
+        id: 'conv_senpai',
+        opponent: 'ゼミの先輩',
+        avatar: '👓',
+        blockReason: '親切なゼミの先輩をいきなりブロックしてしまった…。次のゼミの空気が最悪になった。',
+        turns: [
+          { in: 'お疲れ！さっき送ってくれた資料見たよ。', reply: '夜遅くにすみません！どうでしたか？' },
+          { in: 'すごく分かりやすかった！そのまま発表できそうだよ。', reply: 'よかったです！安心しました！' },
+          { in: 'じゃあ明日のゼミも頑張ろうね！', reply: 'はい！おやすみなさい！' }
+        ]
+      },
+      // --- クソゲー枠フェイント（一見ヤバそうだけどただの人間！） ---
+      {
+        id: 'conv_feint_drunk',
+        opponent: 'タカシ',
+        avatar: '🧑',
+        blockReason: 'ただ酔っ払って誤字だらけのタカシを化け物扱いしてブロックしてしまった…。翌日めちゃくちゃ気まずくなった。',
+        turns: [
+          { in: 'おーいw{name}おきてるーー？ww', reply: '起きてるけどお前酔ってるだろｗ' },
+          { in: 'いまかららーめんいこーぜwwおごるからさああw', reply: '深夜3時だぞｗ早く帰って寝ろ！' },
+          { in: 'えええええつれないなあああwおやすみいいw', reply: 'ちゃんと水飲んで寝ろよ！おやすみ' }
+        ]
+      },
+      {
+        id: 'conv_feint_mom_emoji',
+        opponent: 'お母さん',
+        avatar: '👩',
+        blockReason: 'テンションが高すぎて絵文字を連打してきただけの本物のお母さんをブロックしてしまった…。',
+        turns: [
+          { in: '大変！！明日燃えるゴミの日よ！！🔥🗑️😱', reply: 'うわマジか！教えてくれて助かった！' },
+          { in: '絶対忘れないでね！！💪✨🏠🌟', reply: '今玄関にまとめたから大丈夫だよ！' },
+          { in: 'えらい！！ゆっくり寝なさいね！！😴💤🌙', reply: 'ありがとう！おやすみ！' }
+        ]
+      },
+      {
+        id: 'conv_feint_delivery',
+        opponent: '深夜配達スタッフ',
+        avatar: '🛵',
+        blockReason: 'やたら丁寧な敬語で深夜に置き配してくれた本物の配達員をブロックしてしまった…。',
+        turns: [
+          { in: '{name}様、ご注文の牛丼特盛を玄関前に置き配いたしました。', reply: '深夜にありがとうございます！' },
+          { in: 'とんでもございません！温かいうちにお召し上がりくださいませ！', reply: 'はい、今すぐいただきます！' },
+          { in: 'またのご利用を心よりお待ちしております！', reply: 'お疲れ様でした！' }
+        ]
+      }
+    ];
+
+    // --- 3. 異変定義（全17種：じっくり観察12種 ＋ ⚡緊急異変5種） ---
+    // triggerTurn: 1 (2ターン目) または 2 (3ターン目) で突如発動
+    const ANOMALIES = [
+      // ===== A. じっくり観察異変（12種） =====
+      {
+        id: 'obs_read2',
+        urgent: false,
+        title: '既読 2',
+        explanation: '1対1の個人トークのはずなのに、あなたの返信に「既読 2」がついた。もう1人、誰が読んでいたのだろう…？',
+        apply(ctx) { ctx.overrideReadText = '既読 2'; }
+      },
+      {
+        id: 'obs_time_bug',
+        urgent: false,
+        title: '存在しない時刻 (03:67)',
+        explanation: '会話の途中でステータスバーと送信時刻が「03:67」に変化した。この世界には存在しない時刻だ。',
+        apply(ctx) { ctx.overrideTime = '03:67'; }
+      },
+      {
+        id: 'obs_battery',
+        urgent: false,
+        title: 'マイナスの充電 (-12%)',
+        explanation: '画面右上のスマホ充電残量が赤い文字で「-12%」に急落した。ありえない数値だ。',
+        apply(ctx) { ctx.overrideBattery = -12; }
+      },
+      {
+        id: 'obs_carrier',
+        urgent: false,
+        title: '通信キャリアの異変',
+        explanation: '画面右上の通信表示が「4G」から「後ろにいる」に書き換わっていた。',
+        apply(ctx) { ctx.overrideCarrier = '後ろにいる'; }
+      },
+      {
+        id: 'obs_name_shift',
+        urgent: false,
+        title: '名前が1文字おかしい',
+        explanation: 'トークの途中で、ヘッダーの相手の名前が1文字だけ不気味に書き換わっていた。',
+        apply(ctx) {
+          const map = {
+            'お母さん': 'おがあさん',
+            'タカシ': 'タ力シ',
+            'バイト先の店長': 'バイト先の天長',
+            'ゼミの先輩': 'ゼミの先ぱい',
+            '深夜配達スタッフ': '深夜配達スタツフ'
+          };
+          ctx.overrideOpponentName = map[ctx.baseConv.opponent] || (ctx.baseConv.opponent + '？');
+        }
+      },
+      {
+        id: 'obs_bg_eyes',
+        urgent: false,
+        title: '背景の視線',
+        explanation: '会話の途中から、トーク画面の背景にこちらを見つめる不気味な目がうっすら浮かび上がっていた。',
+        apply(ctx) { ctx.showBgEyes = true; }
+      },
+      {
+        id: 'obs_red_avatar',
+        urgent: false,
+        title: 'アイコンの異変',
+        explanation: '相手のアイコンが、目が赤く光る不気味なシルエットにすり替わっていた。',
+        apply(ctx) { ctx.creepyAvatar = true; }
+      },
+      {
+        id: 'obs_upside_down',
+        urgent: false,
+        title: '逆さまの文字',
+        explanation: '相手から届いたメッセージが上下逆さまになって表示されていた。',
+        apply(ctx) { ctx.upsideDownMsg = true; }
+      },
+      {
+        id: 'obs_closet',
+        urgent: false,
+        title: '押入れからの視線',
+        explanation: '普通の会話の途中で「さっき押入れの隙間から見てたよ」というありえない発言をしてきた。',
+        apply(ctx) { ctx.overrideMsgText = 'さっき押入れの隙間からずっと見てたよ。スマホ眩しいね。'; }
+      },
+      {
+        id: 'obs_door_key',
+        urgent: false,
+        title: '玄関の鍵',
+        explanation: '一人暮らしのはずなのに「さっき玄関の鍵あけといたよ」と物理的にありえない発言をしてきた。',
+        apply(ctx) { ctx.overrideMsgText = 'さっき玄関の鍵あけといたよ。もうすぐ着くからね。'; }
+      },
+      {
+        id: 'obs_omae',
+        urgent: false,
+        title: '急な「おまえ」呼び',
+        explanation: 'さっきまで普通だったのに、急に口調が変わって「なあ、おまえ気づいた？」と迫ってきた。',
+        apply(ctx) { ctx.overrideMsgText = 'なあ。おまえ、もう気づいた？'; }
+      },
+      {
+        id: 'obs_aaa',
+        urgent: false,
+        title: '増え続ける『あ』',
+        explanation: '普通の返事の後ろに「あああああああああ…」と異常な数の文字が続いていた。',
+        apply(ctx) { ctx.overrideMsgText = 'わかったああああああああああああああああああ'; }
+      },
+
+      // ===== B. ⚡ 緊急異変（5種：3.5秒以内にブロックしないと強制ゲームオーバー！） =====
+      {
+        id: 'urg_spam',
+        urgent: true,
+        urgentType: 'spam',
+        title: 'スパム連打の襲来',
+        explanation: '【緊急異変】突然「見つけた」「開けて」「後ろにいるよ」と赤いメッセージが連打された！3.5秒以内にブロックしないと即死する。',
+        apply(ctx) {
+          ctx.overrideMsgText = '見つけた';
+          ctx.isSpam = true;
+          ctx.extraSpams = ['今すぐ開けて', '後ろにいるよ', '{name}、こっち見て'];
+        }
+      },
+      {
+        id: 'urg_call',
+        urgent: true,
+        urgentType: 'call',
+        title: '強制着信グリッチ',
+        explanation: '【緊急異変】「非通知（今すぐ出るよね？）」からの強制着信が画面を乗っ取ろうとした！急いでブロックボタンを押すしかない。',
+        apply(ctx) {
+          ctx.overrideMsgText = 'なんで電話に出てくれないの？';
+          ctx.showFakeCall = true;
+        }
+      },
+      {
+        id: 'urg_blood_grow',
+        urgent: true,
+        urgentType: 'blood',
+        title: '膨張する血文字',
+        explanation: '【緊急異変】メッセージが血のような赤色に染まり、画面いっぱいに巨大化し始めた！飲み込まれる前にブロックが必要だった。',
+        apply(ctx) {
+          ctx.overrideMsgText = '逃がさないよ';
+          ctx.bloodGrow = true;
+        }
+      },
+      {
+        id: 'urg_knock',
+        urgent: true,
+        urgentType: 'knock',
+        title: 'ドアノブを回す音',
+        explanation: '【緊急異変】「今、ドアノブ回したよ」のメッセージと同時にドアを叩く音が鳴り響いた！入られる前にブロックしなければならなかった。',
+        apply(ctx) {
+          ctx.overrideMsgText = '今、そっちのドアノブ回したよ。開くね。';
+          ctx.playKnock = true;
+        }
+      },
+      {
+        id: 'urg_self_hijack',
+        urgent: true,
+        urgentType: 'hijack',
+        title: '自分自身への乗っ取り',
+        explanation: '【緊急異変】相手の名前が突然あなたの名前に書き換わり、「今すぐ後ろを見ろ」と迫ってきた！画面がノイズに飲まれる前にブロックが必要だった。',
+        apply(ctx) {
+          ctx.overrideOpponentName = '{name}';
+          ctx.overrideMsgText = '今すぐスマホを置いて後ろを見ろ';
+          ctx.isSpam = true;
+        }
+      }
+    ];
+
+    // --- 4. ストレージ管理（異変図鑑） ---
+    function getDiscovered() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function markDiscovered(anomId) {
+      const list = getDiscovered();
+      const isNew = !list.includes(anomId);
+      if (isNew) {
+        list.push(anomId);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+      return { isNew, count: list.length };
+    }
+
+    // --- 5. DOM要素 ---
+    const els = {
+      frame: document.getElementById('phone-frame'),
+      noiseOverlay: document.getElementById('noise-overlay'),
+      correctFlash: document.getElementById('correct-flash'),
+      horrorOverlay: document.getElementById('horror-overlay'),
+      horrorOverlayText: document.getElementById('horror-overlay-text'),
+      zekkoOverlay: document.getElementById('zekko-overlay'),
+      titleScreen: document.getElementById('title-screen'),
+      gameScreen: document.getElementById('game-screen'),
+      reviewScreen: document.getElementById('review-screen'),
+      clearScreen: document.getElementById('clear-screen'),
+      playerNameInput: document.getElementById('player-name-input'),
+      startBtn: document.getElementById('start-btn'),
+      titleEncyclopediaCount: document.getElementById('title-encyclopedia-count'),
+      soundBtns: [
+        document.getElementById('sound-toggle-title'),
+        document.getElementById('sound-toggle-game')
+      ],
+      statusTime: document.getElementById('status-time'),
+      statusCarrier: document.getElementById('status-carrier'),
+      statusBatteryText: document.getElementById('status-battery-text'),
+      statusBatteryBar: document.getElementById('status-battery-bar'),
+      backToTitleBtn: document.getElementById('back-to-title-btn'),
+      chatOpponentName: document.getElementById('chat-opponent-name'),
+      chatTurnSub: document.getElementById('chat-turn-sub'),
+      streakBadge: document.getElementById('streak-badge'),
+      urgentBanner: document.getElementById('urgent-banner'),
+      urgentTimeText: document.getElementById('urgent-time-text'),
+      urgentTimerBar: document.getElementById('urgent-timer-bar'),
+      chatAreaBg: document.getElementById('chat-area-bg'),
+      bgEyesAnomaly: document.getElementById('bg-eyes-anomaly'),
+      fakeCallGlitch: document.getElementById('fake-call-glitch'),
+      chatMessages: document.getElementById('chat-messages'),
+      typingIndicator: document.getElementById('typing-indicator'),
+      typingAvatar: document.getElementById('typing-avatar'),
+      replyPreviewText: document.getElementById('reply-preview-text'),
+      replyBtn: document.getElementById('reply-btn'),
+      blockBtn: document.getElementById('block-btn'),
+      reviewBadge: document.getElementById('review-badge'),
+      reviewUrgentBadge: document.getElementById('review-urgent-badge'),
+      reviewStreak: document.getElementById('review-streak'),
+      reviewNewBadge: document.getElementById('review-new-badge'),
+      reviewTitle: document.getElementById('review-title'),
+      reviewExplanation: document.getElementById('review-explanation'),
+      retryBtn: document.getElementById('retry-btn'),
+      shareReviewXBtn: document.getElementById('share-review-x-btn'),
+      clearEncyclopediaCount: document.getElementById('clear-encyclopedia-count'),
+      shareClearXBtn: document.getElementById('share-clear-x-btn'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+      encyclopediaModal: document.getElementById('encyclopedia-modal'),
+      modalEncyclopediaProgress: document.getElementById('modal-encyclopedia-progress'),
+      encyclopediaList: document.getElementById('encyclopedia-list'),
+      openEncyclopediaTitleBtn: document.getElementById('open-encyclopedia-title-btn'),
+      openEncyclopediaReviewBtn: document.getElementById('open-encyclopedia-review-btn'),
+      closeEncyclopediaBtn: document.getElementById('close-encyclopedia-btn')
+    };
+
+    // --- 6. ゲーム状態 ---
+    let state = {
+      playerName: '主人公',
+      streak: 0,
+      baseConv: null,
+      anomaly: null,          // nullなら本物の人間
+      anomalyTriggerTurn: -1, // 1 (2ターン目) or 2 (3ターン目)
+      anomalyActive: false,   // すでに異変が画面に出現したか
+      turnIndex: 0,           // 0, 1, 2
+      isWaitingInput: false,
+      lastConvId: null,
+      lastAnomId: null,
+      normalTime: '03:12',
+      normalCarrier: '4G',
+      normalBattery: 54,
+      urgentTimerActive: false,
+      urgentTimeLeft: URGENT_TIME_LIMIT,
+      lastTick: 0,
+      lastPanicBeat: 0
+    };
+
+    let animId = null;
+    let scheduledIds = [];
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      scheduledIds.push(id);
+      return id;
+    }
+
+    function clearTimers() {
+      scheduledIds.forEach(id => clearTimeout(id));
+      scheduledIds = [];
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+      state.urgentTimerActive = false;
+    }
+
+    function formatText(str) {
+      return (str || '').replace(/\{name\}/g, state.playerName);
+    }
+
+    // --- 7. サウンドUI同期 ---
+    function syncSoundUI() {
+      document.querySelectorAll('.sound-icon').forEach(el => {
+        el.textContent = Sound.enabled ? '🔊' : '🔇';
+      });
+      document.querySelectorAll('.sound-label').forEach(el => {
+        el.textContent = Sound.enabled ? '音 ON' : '音 OFF';
+      });
+    }
+
+    els.soundBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.init();
+        Sound.enabled = !Sound.enabled;
+        syncSoundUI();
+      });
+    });
+
+    // --- 8. 異変図鑑モーダル ---
+    function updateEncyclopediaCounts() {
+      const count = getDiscovered().length;
+      els.titleEncyclopediaCount.textContent = `${count} / ${ANOMALIES.length}`;
+      els.clearEncyclopediaCount.textContent = `${count} / ${ANOMALIES.length}`;
+    }
+
+    function openEncyclopedia() {
+      const discovered = getDiscovered();
+      els.modalEncyclopediaProgress.textContent = `発見済み：${discovered.length} / ${ANOMALIES.length}`;
+
+      els.encyclopediaList.innerHTML = ANOMALIES.map((anom, idx) => {
+        const found = discovered.includes(anom.id);
+        const urgentTag = anom.urgent
+          ? `<span class="px-1.5 py-0.5 rounded bg-red-600/90 text-white text-[9px] font-black ml-1">⚡緊急</span>`
+          : '';
+        return `
+          <div class="p-3 rounded-xl border ${found ? 'bg-slate-800/90 border-slate-700' : 'bg-slate-950/70 border-slate-800/60'}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-black ${found ? 'text-amber-400' : 'text-slate-600'}">
+                #${String(idx + 1).padStart(2, '0')} ${found ? anom.title : '？？？'}${urgentTag}
+              </span>
+              <span class="text-[10px] font-bold ${found ? 'text-emerald-400' : 'text-slate-600'}">
+                ${found ? '発見済' : '未発見'}
+              </span>
+            </div>
+            <p class="text-[11px] leading-relaxed ${found ? 'text-slate-300' : 'text-slate-600'}">
+              ${found ? formatText(anom.explanation) : 'まだこの異変に遭遇していません。'}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      els.encyclopediaModal.classList.remove('hidden');
+    }
+
+    els.openEncyclopediaTitleBtn.addEventListener('click', openEncyclopedia);
+    els.openEncyclopediaReviewBtn.addEventListener('click', openEncyclopedia);
+    els.closeEncyclopediaBtn.addEventListener('click', () => {
+      els.encyclopediaModal.classList.add('hidden');
+    });
+
+    // --- 9. ゲーム開始＆画面リセット ---
+    function startGame() {
+      Sound.init();
+      clearTimers();
+
+      const rawName = els.playerNameInput.value.trim();
+      state.playerName = rawName || '主人公';
+      state.streak = 0;
+      state.lastConvId = null;
+      state.lastAnomId = null;
+
+      els.frame.style.filter = 'none';
+      els.titleScreen.classList.add('hidden');
+      els.reviewScreen.classList.add('hidden');
+      els.clearScreen.classList.add('hidden');
+      els.gameScreen.classList.remove('hidden');
+
+      startNextStage();
+    }
+
+    function returnToTitle() {
+      clearTimers();
+      resetVisualEffects();
+      els.gameScreen.classList.add('hidden');
+      els.reviewScreen.classList.add('hidden');
+      els.clearScreen.classList.add('hidden');
+      els.titleScreen.classList.remove('hidden');
+      updateEncyclopediaCounts();
+    }
+
+    function resetVisualEffects() {
+      els.frame.style.filter = 'none';
+      els.frame.classList.remove('animate-hard-shake', 'animate-panic-shake');
+      els.noiseOverlay.classList.add('hidden');
+      els.urgentBanner.classList.add('hidden');
+      els.chatAreaBg.classList.remove('urgent-bg');
+      els.bgEyesAnomaly.classList.add('hidden');
+      els.fakeCallGlitch.classList.add('hidden');
+      els.blockBtn.classList.remove('urgent-block-highlight');
+      els.typingIndicator.classList.add('hidden');
+    }
+
+    els.startBtn.addEventListener('click', startGame);
+    els.retryBtn.addEventListener('click', startGame);
+    els.playAgainBtn.addEventListener('click', startGame);
+    els.backToTitleBtn.addEventListener('click', returnToTitle);
+
+    // --- 10. 新しいステージ（1人とのトーク）開始 ---
+    function startNextStage() {
+      clearTimers();
+      resetVisualEffects();
+
+      state.turnIndex = 0;
+      state.anomalyActive = false;
+      state.isWaitingInput = false;
+
+      // ベース会話を抽選（直前と被らないように）
+      const convPool = BASE_CONVERSATIONS.filter(c => c.id !== state.lastConvId);
+      const baseConv = convPool[Math.floor(Math.random() * convPool.length)];
+      state.baseConv = baseConv;
+      state.lastConvId = baseConv.id;
+
+      // 約60%で異変あり、40%で本物の人間
+      const isAnomalyStage = Math.random() < 0.60;
+      if (isAnomalyStage) {
+        // 異変ステージのうち約32%を「⚡緊急異変」、残りを「じっくり観察異変」
+        const pickUrgent = Math.random() < 0.32;
+        const pool = ANOMALIES.filter(a => a.urgent === pickUrgent && a.id !== state.lastAnomId);
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        state.anomaly = chosen;
+        state.lastAnomId = chosen.id;
+        // 2ターン目(index 1) または 3ターン目(index 2) で突如発動！
+        state.anomalyTriggerTurn = Math.random() < 0.5 ? 1 : 2;
+      } else {
+        state.anomaly = null;
+        state.anomalyTriggerTurn = -1;
+      }
+
+      // 通常のステータスバー値を生成
+      const randMin = String(Math.floor(Math.random() * 52)).padStart(2, '0');
+      state.normalTime = `03:${randMin}`;
+      state.normalCarrier = Math.random() < 0.5 ? '4G' : '5G';
+      state.normalBattery = 22 + Math.floor(Math.random() * 62);
+
+      // ヘッダー＆ステータスバー初期化
+      els.statusTime.textContent = state.normalTime;
+      els.statusCarrier.textContent = state.normalCarrier;
+      els.statusBatteryText.textContent = `${state.normalBattery}%`;
+      els.statusBatteryText.className = 'text-white';
+      els.statusBatteryBar.style.width = `${state.normalBattery}%`;
+      els.statusBatteryBar.className = 'h-full bg-white rounded-[1px]';
+
+      els.chatOpponentName.textContent = baseConv.opponent;
+      els.streakBadge.textContent = `${state.streak} / ${TARGET_STREAK}`;
+      els.typingAvatar.textContent = baseConv.avatar;
+      els.chatMessages.innerHTML = '';
+
+      setButtonsEnabled(false);
+      els.replyPreviewText.textContent = '受信中...';
+
+      // 1ターン目の相手メッセージを少し待ってから届ける
+      deliverIncomingTurn(0);
+    }
+
+    function setButtonsEnabled(enabled) {
+      els.replyBtn.disabled = !enabled;
+      els.blockBtn.disabled = !enabled;
+      state.isWaitingInput = enabled;
+    }
+
+    // --- 11. 相手からのメッセージ配信（ターン0, 1, 2） ---
+    function deliverIncomingTurn(turnIdx) {
+      els.chatTurnSub.textContent = `やり取り ${turnIdx + 1} / 3`;
+      els.typingIndicator.classList.remove('hidden');
+      scrollChatToBottom();
+
+      const delay = turnIdx === 0 ? 450 : 750;
+      schedule(() => {
+        els.typingIndicator.classList.add('hidden');
+
+        // このターンで異変が発動するか判定
+        const ctx = {
+          baseConv: state.baseConv,
+          overrideTime: null,
+          overrideBattery: null,
+          overrideCarrier: null,
+          overrideOpponentName: null,
+          overrideReadText: null,
+          showBgEyes: false,
+          creepyAvatar: false,
+          upsideDownMsg: false,
+          overrideMsgText: null,
+          isSpam: false,
+          extraSpams: null,
+          showFakeCall: false,
+          bloodGrow: false,
+          playKnock: false
+        };
+
+        const shouldTriggerAnomaly = state.anomaly && (turnIdx === state.anomalyTriggerTurn);
+        if (shouldTriggerAnomaly) {
+          state.anomalyActive = true;
+          state.anomaly.apply(ctx);
+        }
+
+        // UI異変の反映
+        const msgTime = ctx.overrideTime || state.normalTime;
+        if (ctx.overrideTime) els.statusTime.textContent = ctx.overrideTime;
+        if (ctx.overrideCarrier) els.statusCarrier.textContent = ctx.overrideCarrier;
+        if (typeof ctx.overrideBattery === 'number') {
+          els.statusBatteryText.textContent = `${ctx.overrideBattery}%`;
+          els.statusBatteryText.className = 'text-red-500 font-black';
+          els.statusBatteryBar.style.width = '10%';
+          els.statusBatteryBar.className = 'h-full bg-red-500 rounded-[1px]';
+        }
+        if (ctx.overrideOpponentName) {
+          els.chatOpponentName.textContent = formatText(ctx.overrideOpponentName);
+        }
+        if (ctx.showBgEyes) {
+          els.bgEyesAnomaly.classList.remove('hidden');
+        }
+        if (ctx.overrideReadText) {
+          // 直前の自分の吹き出しの「既読」を「既読 2」に書き換える！
+          const readLabels = els.chatMessages.querySelectorAll('.my-read-label');
+          if (readLabels.length > 0) {
+            readLabels[readLabels.length - 1].textContent = ctx.overrideReadText;
+          }
+        }
+
+        // メッセージ本文
+        const turnData = state.baseConv.turns[turnIdx];
+        const text = formatText(ctx.overrideMsgText || turnData.in);
+
+        Sound.playReceive();
+        appendLeftMessage(text, msgTime, {
+          avatar: state.baseConv.avatar,
+          creepyAvatar: ctx.creepyAvatar,
+          upsideDown: ctx.upsideDownMsg,
+          isSpam: ctx.isSpam,
+          bloodGrow: ctx.bloodGrow
+        });
+
+        // 返信プレビューをセット
+        els.replyPreviewText.textContent = formatText(turnData.reply);
+        setButtonsEnabled(true);
+
+        // ⚡ 緊急異変が発動した場合：3.5秒カウントダウン＆パニック演出開始！
+        if (shouldTriggerAnomaly && state.anomaly.urgent) {
+          startUrgentPanic(ctx);
+        }
+      }, delay);
+    }
+
+    // --- 12. ⚡ 緊急異変パニック演出＆3.5秒タイマー ---
+    function startUrgentPanic(ctx) {
+      els.urgentBanner.classList.remove('hidden');
+      els.chatAreaBg.classList.add('urgent-bg');
+      els.noiseOverlay.classList.remove('hidden');
+      els.frame.classList.add('animate-panic-shake');
+      els.blockBtn.classList.add('urgent-block-highlight');
+
+      if (ctx.showFakeCall) {
+        els.fakeCallGlitch.classList.remove('hidden');
+      }
+      if (ctx.playKnock) {
+        Sound.playKnock();
+      }
+      if (ctx.extraSpams) {
+        ctx.extraSpams.forEach((msg, i) => {
+          schedule(() => {
+            if (!state.urgentTimerActive) return;
+            Sound.playReceive();
+            appendLeftMessage(formatText(msg), '03:??', {
+              avatar: '👁️',
+              isSpam: true
+            });
+          }, (i + 1) * 550);
+        });
+      }
+
+      // タイマー開始
+      state.urgentTimerActive = true;
+      state.urgentTimeLeft = URGENT_TIME_LIMIT;
+      state.lastTick = performance.now();
+      state.lastPanicBeat = 0;
+      Sound.playPanicBeat();
+      animId = requestAnimationFrame(urgentTimerLoop);
+    }
+
+    function urgentTimerLoop(now) {
+      if (!state.urgentTimerActive) return;
+
+      const dt = Math.min((now - state.lastTick) / 1000, 0.1);
+      state.lastTick = now;
+      state.urgentTimeLeft -= dt;
+
+      if (state.urgentTimeLeft <= 0) {
+        state.urgentTimeLeft = 0;
+        updateUrgentTimerUI();
+        clearTimers();
+        // 時間切れ → 強制ジャンプスケア＆ゲームオーバー！
+        const disc = markDiscovered(state.anomaly.id);
+        triggerHorrorFail(disc.isNew, true);
+        return;
+      }
+
+      // 0.45秒ごとに心拍＋警戒アラーム音
+      if (now - state.lastPanicBeat >= 450) {
+        Sound.playPanicBeat();
+        state.lastPanicBeat = now;
+      }
+
+      updateUrgentTimerUI();
+      animId = requestAnimationFrame(urgentTimerLoop);
+    }
+
+    function updateUrgentTimerUI() {
+      const pct = Math.max(0, (state.urgentTimeLeft / URGENT_TIME_LIMIT) * 100);
+      els.urgentTimerBar.style.width = `${pct}%`;
+      els.urgentTimeText.textContent = `${state.urgentTimeLeft.toFixed(1)}s`;
+    }
+
+    // --- 13. メッセージ描画ヘルパー ---
+    function appendLeftMessage(text, timeStr, opts = {}) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-pop flex items-end gap-2 justify-start';
+
+      let avatarHtml;
+      if (opts.creepyAvatar) {
+        avatarHtml = `
+          <div class="w-9 h-9 rounded-full bg-slate-950 flex items-center justify-center shrink-0 self-start border border-red-500 overflow-hidden">
+            <svg viewBox="0 0 40 40" class="w-8 h-8">
+              <circle cx="20" cy="20" r="18" fill="#0f172a"/>
+              <circle cx="13" cy="17" r="3.5" fill="#ff1e1e"/>
+              <circle cx="27" cy="17" r="3.5" fill="#ff1e1e"/>
+              <path d="M12 27 Q20 22 28 27" stroke="#ff1e1e" stroke-width="2.5" fill="none"/>
+            </svg>
+          </div>
+        `;
+      } else {
+        avatarHtml = `
+          <div class="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center text-lg shrink-0 self-start border border-black/10 shadow-sm">
+            ${opts.avatar || '👤'}
+          </div>
+        `;
+      }
+
+      const bubbleClass = opts.isSpam ? 'bubble-left bubble-spam' : 'bubble-left';
+      const innerClass = opts.upsideDown ? 'upside-down' : (opts.bloodGrow ? 'animate-blood-grow' : '');
+
+      wrapper.innerHTML = `
+        ${avatarHtml}
+        <div class="max-w-[74%]">
+          <div class="${bubbleClass} px-3.5 py-2.5 text-sm font-medium leading-relaxed break-words">
+            <span class="${innerClass}">${text}</span>
+          </div>
+        </div>
+        <span class="text-[10px] text-white/75 shrink-0 font-medium">${timeStr}</span>
+      `;
+
+      els.chatMessages.appendChild(wrapper);
+      scrollChatToBottom();
+    }
+
+    function appendRightMessage(text, timeStr) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-pop flex items-end gap-1.5 justify-end';
+      wrapper.innerHTML = `
+        <div class="flex flex-col items-end text-[10px] text-white/75 shrink-0 leading-tight font-medium">
+          <span class="my-read-label">既読</span>
+          <span>${timeStr}</span>
+        </div>
+        <div class="max-w-[74%]">
+          <div class="bubble-right px-3.5 py-2.5 text-sm font-bold leading-relaxed break-words">
+            ${text}
+          </div>
+        </div>
+      `;
+      els.chatMessages.appendChild(wrapper);
+      scrollChatToBottom();
+    }
+
+    function scrollChatToBottom() {
+      els.chatAreaBg.scrollTop = els.chatAreaBg.scrollHeight;
+    }
+
+    // --- 14. プレイヤーのアクション処理（返信する / ブロックする） ---
+    els.replyBtn.addEventListener('click', () => {
+      if (!state.isWaitingInput) return;
+      setButtonsEnabled(false);
+      clearTimers();
+
+      // すでに異変が出現しているのに「返信」してしまった → ホラー即死！
+      if (state.anomalyActive) {
+        const disc = markDiscovered(state.anomaly.id);
+        triggerHorrorFail(disc.isNew, false);
+        return;
+      }
+
+      // 正常なので自分の返信を送信
+      const turnData = state.baseConv.turns[state.turnIndex];
+      Sound.playSend();
+      appendRightMessage(formatText(turnData.reply), state.normalTime);
+
+      state.turnIndex++;
+      if (state.turnIndex >= 3) {
+        // 3往復すべて本物の人間と完了！ステージクリア (+1/8)
+        schedule(() => advanceStage(), 450);
+      } else {
+        // 次の相手メッセージへ
+        deliverIncomingTurn(state.turnIndex);
+      }
+    });
+
+    els.blockBtn.addEventListener('click', () => {
+      if (!state.isWaitingInput) return;
+      setButtonsEnabled(false);
+      clearTimers();
+      resetVisualEffects();
+
+      if (state.anomalyActive) {
+        // 異変を見抜いてブロック成功！図鑑登録＆ステージクリア (+1/8)
+        markDiscovered(state.anomaly.id);
+        advanceStage();
+      } else {
+        // まだ異変が起きていない（または本物の人間）のにブロック → 絶交エンド！
+        triggerZekkoFail(Boolean(state.anomaly));
+      }
+    });
+
+    // --- 15. ステージ成功 (+1/8) ---
+    function advanceStage() {
+      Sound.playCorrect();
+      state.streak++;
+
+      els.correctFlash.classList.remove('hidden', 'animate-correct-flash');
+      void els.correctFlash.offsetWidth;
+      els.correctFlash.classList.add('animate-correct-flash');
+
+      schedule(() => {
+        els.correctFlash.classList.add('hidden');
+        if (state.streak >= TARGET_STREAK) {
+          showClearScreen();
+        } else {
+          startNextStage();
+        }
+      }, 360);
+    }
+
+    // --- 16. 失敗演出＆答え合わせ画面 ---
+    function triggerHorrorFail(isNewDiscovery, wasTimeout) {
+      resetVisualEffects();
+      Sound.playJumpscare();
+      els.horrorOverlayText.textContent = wasTimeout
+        ? '間に合わなかったね'
+        : `${state.playerName}、見つけた`;
+      els.horrorOverlay.classList.remove('hidden');
+      els.horrorOverlay.classList.add('animate-strobe');
+      els.frame.classList.add('animate-hard-shake');
+
+      schedule(() => {
+        els.horrorOverlay.classList.remove('animate-strobe');
+        els.horrorOverlay.classList.add('hidden');
+        els.frame.classList.remove('animate-hard-shake');
+        showReviewScreen({ type: 'horror', isNewDiscovery, wasTimeout });
+      }, 1200);
+    }
+
+    function triggerZekkoFail(wasEarlyBlock) {
+      Sound.playZekko();
+      els.frame.style.filter = 'grayscale(100%)';
+      els.zekkoOverlay.classList.remove('hidden');
+
+      schedule(() => {
+        els.zekkoOverlay.classList.add('hidden');
+        els.frame.style.filter = 'none';
+        showReviewScreen({ type: 'zekko', wasEarlyBlock });
+      }, 850);
+    }
+
+    function showReviewScreen(info) {
+      const discoveredCount = getDiscovered().length;
+      els.gameScreen.classList.add('hidden');
+      els.reviewScreen.classList.remove('hidden');
+      els.reviewStreak.textContent = `${state.streak} / ${TARGET_STREAK}`;
+
+      if (info.type === 'horror') {
+        const anom = state.anomaly;
+        els.reviewBadge.textContent = info.wasTimeout
+          ? 'GAME OVER（時間切れで襲われた）'
+          : 'GAME OVER（異変に返信してしまった）';
+        els.reviewBadge.className = 'inline-block px-3.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-400 font-black text-xs tracking-wider';
+
+        if (anom.urgent) {
+          els.reviewUrgentBadge.classList.remove('hidden');
+        } else {
+          els.reviewUrgentBadge.classList.add('hidden');
+        }
+
+        els.reviewTitle.textContent = `異変：【${anom.title}】`;
+        els.reviewExplanation.textContent = formatText(anom.explanation);
+        els.reviewNewBadge.classList.toggle('hidden', !info.isNewDiscovery);
+
+        els.shareReviewXBtn.onclick = () => {
+          const reason = info.wasTimeout
+            ? `⚡緊急異変【${anom.title}】のブロックが間に合わず即死しました👁️`
+            : `異変【${anom.title}】に気づかず返信して即死しました👁️`;
+          const text = `『異変LINE Ver.2』\n記録：${state.streak}/8\n${reason}\n異変図鑑：${discoveredCount}/${ANOMALIES.length}\n#異変LINE #個人開発`;
+          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        };
+      } else {
+        els.reviewBadge.textContent = 'GAME OVER（本物の人間をブロック）';
+        els.reviewBadge.className = 'inline-block px-3.5 py-1 rounded-full bg-slate-700 border border-slate-500 text-slate-200 font-black text-xs tracking-wider';
+        els.reviewUrgentBadge.classList.add('hidden');
+        els.reviewNewBadge.classList.add('hidden');
+
+        els.reviewTitle.textContent = info.wasEarlyBlock
+          ? `早とちり！まだ異変は起きていませんでした`
+          : `相手は本物の人間（${state.baseConv.opponent}）でした`;
+        els.reviewExplanation.textContent = info.wasEarlyBlock
+          ? `怪しい気配はありましたが、まだ異変が起きる前にブロックしてしまいました。確証を持ってからブロックしましょう！`
+          : formatText(state.baseConv.blockReason);
+
+        els.shareReviewXBtn.onclick = () => {
+          const text = `『異変LINE Ver.2』\n記録：${state.streak}/8\n本物の人間（${state.baseConv.opponent}）を間違えてブロックし絶交しました💔\n異変図鑑：${discoveredCount}/${ANOMALIES.length}\n#異変LINE #個人開発`;
+          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+        };
+      }
+    }
+
+    // --- 17. クリア画面（8/8達成） ---
+    function showClearScreen() {
+      Sound.playClear();
+      const discoveredCount = getDiscovered().length;
+      updateEncyclopediaCounts();
+
+      els.gameScreen.classList.add('hidden');
+      els.clearScreen.classList.remove('hidden');
+
+      els.shareClearXBtn.onclick = () => {
+        const text = `『異変LINE 〜8番出口×深夜トーク〜 Ver.2』8連続クリアで無事に朝を迎えました🌅📱\n異変図鑑：${discoveredCount}/${ANOMALIES.length}\n#異変LINE #個人開発`;
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      };
+    }
+
+    // 初期描画
+    syncSoundUI();
+    updateEncyclopediaCounts();
+  </script>
+</body>
+</html>
