@@ -491,11 +491,8 @@
           </p>
         </div>
 
-        <!-- 300×250 レクタングル広告枠（リトライボタンの直上） -->
-        <!-- 300×250 レクタングル広告枠（リトライボタンの直上） -->
-        <div style="margin: 12px auto; width: 300px; min-height: 250px; display: flex; justify-content: center; align-items: center;">
-          <script src="https://adm.shinobi.jp/s/616f0103534d1fad85547283fae37130"></script>
-        </div>
+        <!-- 300×250 レクタングル広告枠（画面表示時にJSで読み込み） -->
+        <div id="review-ad-slot" style="margin: 16px auto; width: 300px; height: 250px;"></div>
 
         <!-- アクションボタン -->
         <div class="space-y-2">
@@ -545,11 +542,8 @@
           </div>
         </div>
 
-        <!-- 300×250 レクタングル広告枠（クリア画面） -->
-        <!-- 300×250 レクタングル広告枠（クリア画面） -->
-        <div style="margin: 12px auto; width: 300px; min-height: 250px; display: flex; justify-content: center; align-items: center;">
-          <script src="https://adm.shinobi.jp/s/616f0103534d1fad85547283fae37130"></script>
-        </div>
+        <!-- 300×250 レクタングル広告枠（画面表示時にJSで読み込み） -->
+        <div id="clear-ad-slot" style="margin: 16px auto; width: 300px; height: 250px;"></div>
 
         <div class="space-y-2">
           <button id="share-clear-x-btn" class="tap-btn w-full py-3.5 rounded-2xl bg-slate-950 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer">
@@ -591,6 +585,37 @@
     const STORAGE_KEY = 'ihen_line_v2_discovered';
     const TARGET_STREAK = 8;
     const URGENT_TIME_LIMIT = 3.5; // 緊急異変の制限時間（秒）
+    const AD_TAG_URL = 'https://adm.shinobi.jp/s/616f0103534d1fad85547283fae37130';
+
+    // --- 広告の遅延読み込み（<!-- admax --> を維持しつつ iframe で独立させる） ---
+    function loadAdInto(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const iframe = document.createElement('iframe');
+      iframe.width = '300';
+      iframe.height = '250';
+      iframe.frameBorder = '0';
+      iframe.scrolling = 'no';
+      iframe.style.cssText = 'border:none;display:block;margin:0 auto;overflow:hidden;';
+      iframe.srcdoc =
+        '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+        '<style>body{margin:0;padding:0;display:flex;justify-content:center;align-items:center;background:transparent;}</style>' +
+        '</head><body>' +
+        '<!-- admax -->' +
+        '<script src="' + AD_TAG_URL + '"><\/script>' +
+        '<!-- admax -->' +
+        '</body></html>';
+      container.appendChild(iframe);
+    }
+
+    function clearAdSlots() {
+      const rev = document.getElementById('review-ad-slot');
+      const clr = document.getElementById('clear-ad-slot');
+      if (rev) rev.innerHTML = '';
+      if (clr) clr.innerHTML = '';
+    }
 
     // --- 1. Web Audio API サウンドエンジン ---
     const Sound = {
@@ -851,7 +876,6 @@
     ];
 
     // --- 3. 異変定義（全17種：じっくり観察12種 ＋ ⚡緊急異変5種） ---
-    // triggerTurn: 1 (2ターン目) または 2 (3ターン目) で突如発動
     const ANOMALIES = [
       // ===== A. じっくり観察異変（12種） =====
       {
@@ -1190,6 +1214,7 @@
     function startGame() {
       Sound.init();
       clearTimers();
+      clearAdSlots();
 
       const rawName = els.playerNameInput.value.trim();
       state.playerName = rawName || '主人公';
@@ -1208,6 +1233,7 @@
 
     function returnToTitle() {
       clearTimers();
+      clearAdSlots();
       resetVisualEffects();
       els.gameScreen.classList.add('hidden');
       els.reviewScreen.classList.add('hidden');
@@ -1610,6 +1636,7 @@
       const discoveredCount = getDiscovered().length;
       els.gameScreen.classList.add('hidden');
       els.reviewScreen.classList.remove('hidden');
+      loadAdInto('review-ad-slot');
       els.reviewStreak.textContent = `${state.streak} / ${TARGET_STREAK}`;
 
       if (info.type === 'horror') {
@@ -1664,6 +1691,7 @@
 
       els.gameScreen.classList.add('hidden');
       els.clearScreen.classList.remove('hidden');
+      loadAdInto('clear-ad-slot');
 
       els.shareClearXBtn.onclick = () => {
         const text = `『異変LINE 〜8番出口×深夜トーク〜 Ver.2』8連続クリアで無事に朝を迎えました🌅📱\n異変図鑑：${discoveredCount}/${ANOMALIES.length}\n#異変LINE #個人開発`;
